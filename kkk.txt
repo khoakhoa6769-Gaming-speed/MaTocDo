@@ -1,0 +1,158 @@
+-- Khoa SigmaBoy
+-- Speed + Jump Power Controller
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "KhoaSigmaBoy"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 280, 0, 230)
+frame.Position = UDim2.new(0.5, -140, 0.5, -115)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+frame.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 45)
+title.BackgroundTransparency = 1
+title.Text = "Khoa SigmaBoy"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextSize = 22
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+local function createBox(y, text)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0, 120, 0, 35)
+    label.Position = UDim2.new(0, 10, 0, y)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.new(1, 1, 1)
+    label.TextSize = 17
+    label.Font = Enum.Font.Gotham
+    label.Parent = frame
+
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(0, 120, 0, 35)
+    box.Position = UDim2.new(0, 145, 0, y)
+    box.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    box.TextColor3 = Color3.new(1, 1, 1)
+    box.Text = "16"
+    box.TextSize = 17
+    box.ClearTextOnFocus = false
+    box.Font = Enum.Font.Gotham
+    box.Parent = frame
+
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 8)
+    c.Parent = box
+
+    return box
+end
+
+local speedBox = createBox(60, "Speed")
+local jumpBox = createBox(110, "Jump Power")
+
+local apply = Instance.new("TextButton")
+apply.Size = UDim2.new(0, 250, 0, 45)
+apply.Position = UDim2.new(0, 15, 0, 165)
+apply.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+apply.Text = "APPLY"
+apply.TextColor3 = Color3.new(1, 1, 1)
+apply.TextSize = 18
+apply.Font = Enum.Font.GothamBold
+apply.Parent = frame
+
+local applyCorner = Instance.new("UICorner")
+applyCorner.CornerRadius = UDim.new(0, 10)
+applyCorner.Parent = apply
+
+local function applyStats()
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+
+    if not humanoid then
+        return
+    end
+
+    local speed = math.clamp(tonumber(speedBox.Text) or 16, 1, 500)
+    local jump = math.clamp(tonumber(jumpBox.Text) or 50, 1, 500)
+
+    humanoid.WalkSpeed = speed
+    humanoid.UseJumpPower = true
+    humanoid.JumpPower = jump
+
+    speedBox.Text = tostring(speed)
+    jumpBox.Text = tostring(jump)
+end
+
+apply.MouseButton1Click:Connect(applyStats)
+
+player.CharacterAdded:Connect(function()
+    task.wait(1)
+    applyStats()
+end)
+-- Draggable Menu (Mouse + Touch)
+local UserInputService = game:GetService("UserInputService")
+
+local dragging = false
+local dragStart
+local startPos
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = true
+        dragStart = input.Position
+        startPos = frame.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if not dragging then return end
+
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch then
+
+        local delta = input.Position - dragStart
+
+        frame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+-- Hide / Show Menu Button
+local toggleButton = Instance.new("TextButton")
+toggleButton.Size = UDim2.new(0, 50, 0, 50)
+toggleButton.Position = UDim2.new(0, 10, 0.5, -25)
+toggleButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+toggleButton.Text = "☰"
+toggleButton.TextColor3 = Color3.new(1, 1, 1)
+toggleButton.TextSize = 24
+toggleButton.Font = Enum.Font.GothamBold
+toggleButton.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(1, 0)
+corner.Parent = toggleButton
+
+toggleButton.MouseButton1Click:Connect(function()
+    frame.Visible = not frame.Visible
+end)
